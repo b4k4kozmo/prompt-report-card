@@ -1,0 +1,37 @@
+{
+  "_note": "Dimension weights for the straight grade. They sum to 100. Edit them if your use of AI is different, but say so in the report.",
+  "dimensions": {
+    "clear_ask":        {"weight": 14, "name": "Clear ask"},
+    "finish_line":      {"weight": 12, "name": "Finish line"},
+    "context_intent":   {"weight": 10, "name": "Context and intent"},
+    "decisions":        {"weight": 10, "name": "Decisions and priorities"},
+    "rule_hygiene":     {"weight": 8,  "name": "Standing rules that stay consistent"},
+    "boundaries":       {"weight": 8,  "name": "Boundaries and safety"},
+    "feedback":         {"weight": 10, "name": "Feedback on results"},
+    "verification":     {"weight": 10, "name": "Checks and verification"},
+    "systems":          {"weight": 8,  "name": "Reusable systems and orchestration"},
+    "aim":              {"weight": 10, "name": "Aiming AI at the real goal"}
+  },
+  "clarity_dimensions": ["clear_ask", "finish_line", "decisions", "rule_hygiene", "boundaries"],
+  "grade_bands": [
+    [86, "A+"], [80, "A"], [75, "A-"], [70, "B+"], [65, "B"], [60, "B-"],
+    [55, "C+"], [50, "C"], [45, "C-"], [40, "D+"], [35, "D"], [30, "D-"], [0, "F"]
+  ],
+  "curve_bands": [
+    [97, "A+"], [90, "A"], [80, "A-"], [70, "B+"], [60, "B"], [50, "B-"],
+    [45, "C+"], [35, "C"], [25, "C-"], [10, "D"], [0, "F"]
+  ],
+  "populations": {
+    "_note": "PRIORS, not data. Nobody publishes a real distribution of prompting skill. These are assumed straight-score distributions (mean, standard deviation) used to turn a score into a rough percentile. Change them if you have better evidence, and say so in the report.",
+    "general":  {"label": "Everyone who uses an AI chat assistant", "mean": 35, "sd": 12},
+    "everyday": {"label": "Regular users of one assistant (weekly or more)", "mean": 45, "sd": 12},
+    "power":    {"label": "Power users running agents or multi-step automation daily", "mean": 60, "sd": 10}
+  },
+  "model_tiers": {
+    "_note": "Tolerance T: how much of a loose prompt's missing clarity a model fills in by itself (0 to 1). Assign each current model a tier from its maker's docs and recent reviews, with sources.",
+    "frontier": 0.80,
+    "strong":   0.70,
+    "mid":      0.45,
+    "small":    0.10
+  }
+}

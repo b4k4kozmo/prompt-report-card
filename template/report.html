@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompting report card</title>
+<!--
+  Starting point for the report page. Fill in the DATA object at the bottom
+  (the sample values come from examples/sample-scores.json) and add or remove
+  sections as needed. Plain sentence first, technical detail in "tech".
+-->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#111418);--panel:light-dark(#fff,#1b2027);--ink:light-dark(#15191e,#eef1f4);--soft:light-dark(#566170,#a9b4c0);--line:light-dark(#dde2e8,#2c333c);--accent:light-dark(#1f6f8b,#7cc4dd);--good:light-dark(#1d7a46,#7fd49a);--mid:light-dark(#9a6a00,#f0be5a);--bad:light-dark(#b03a48,#f29aa5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+.in{max-width:920px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px;line-height:1.1}
+h2{font-size:24px;margin:0 0 10px;color:var(--accent)}
+h3{font-size:17px;margin:0 0 4px}
+p{max-width:68ch;margin:6px 0 12px}
+section{padding:24px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.big{font-size:48px;font-weight:700;color:var(--accent);line-height:1}
+.lab,.small{font-size:14px;color:var(--soft)}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--good)}.fill.mid{background:var(--mid)}.fill.lo{background:var(--bad)}
+.num{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .track{grid-column:1/-1;grid-row:2}}
+.pt{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin:10px 0}
+.pt.good{border-left-color:var(--good)}.pt.stretch{border-left-color:var(--mid)}.callout{border:2px solid var(--accent);border-radius:12px;padding:12px 16px;margin:12px 0}.ghost{position:absolute;top:0;left:0;height:100%;border-radius:999px;background:var(--accent);opacity:.3}.track{position:relative}.pt.weak{border-left-color:var(--bad)}
+details{margin-top:6px;font-size:14px;color:var(--soft)}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--accent);font-weight:600}
+summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="title"></h1><p id="verdict"></p></div></header>
+<main class="in">
+<section><h2>The grades</h2><div class="grid" id="grades"></div><p class="small" id="coverage"></p></section>
+<section><h2>The big idea</h2><div id="idea"></div></section>
+<section><h2>Report card</h2><div id="bars"></div></section>
+<section><h2>Where you excel</h2><div id="strong"></div><h3>Ahead of most people</h3><p id="ahead"></p></section>
+<section><h2>Where you're weak</h2><div id="weak"></div></section>
+<section><h2>Top fixes</h2><div id="fixes"></div></section>
+<section><h2>Level up</h2>
+<div class="callout"><h3 id="startH"></h3><p id="startP"></p></div>
+<h3>Your grade, as a recipe</h3><p class="small">Solid is today; the faint bar is the target.</p><div id="recipe"></div><p id="recipeNote" class="small"></p>
+<h3>Flow skills, easiest win first</h3><p class="small">Effort 1 is a habit tweak, 5 is real study.</p><div id="flow"></div>
+<h3>Stretch skills, outside your level but necessary</h3><div id="stretch"></div>
+<h3>The fastest path</h3><div id="path"></div>
+<h3>Before you send</h3><div class="pt good" id="check"></div>
+<h3>Weekly self-check</h3><div class="scroll"><table id="weekly"></table></div>
+</section>
+<section><h2>Per model</h2><div class="scroll"><table id="models"></table></div></section>
+
+<section style="border:0"><h2>How this was graded</h2><p id="how"></p></section>
+</main>
+<script>
+const DATA = {
+  title: "Your prompting report card",
+  verdict: "Great taste, loose asks.",
+  grades: [
+    {label: "Straight grade", grade: "D+", note: "44 / 100, against good prompting"},
+    {label: "Curve: everyone who uses an AI assistant", grade: "B+", note: "about the 77th percentile"},
+    {label: "Curve: regular users of one assistant", grade: "C+", note: "about the 47th percentile"},
+    {label: "Curve: daily agent power users", grade: "F", note: "about the 5th percentile"}
+  ],
+  coverage: "Estimates. 15 prompts over 6 days, low confidence. Curve grades use assumed distributions, not real data.",
+  idea: {text: "You describe the feeling you want well, then leave the model to guess what to do with it. End each message with Ask, Done when, Don't touch.", tech: "Context 67.5 vs clear ask 40, finish line 30, decisions 30. Assist gap 24 points."},
+  dims: [["Context and intent",67.5],["Feedback on results",57.5],["Aiming AI at the real goal",57.5],["Boundaries and safety",45],["Reusable systems",45],["Clear ask",40],["Checks and verification",37.5],["Standing rules",32.5],["Finish line",30],["Decisions and priorities",30]],
+  strong: [
+    {h: "Your best bug report is a spec", p: "It says exactly what should happen, so anyone could test it. Makes finish lines easy: a finish line is this note written before the work.", tech: "Observable acceptance criteria in review."},
+    {h: "You give reasons", p: "A rule with a reason covers cases you didn't list. Makes deciding with a reason easy: same sentence shape.", tech: "Rationale for constraints."}
+  ],
+  ahead: "Asking for a plan with limits before building, which most people skip.",
+  weak: [{h: "Several jobs in one message", p: "Number them or split them.", tech: "Task bundling; no priority order."}],
+  fixes: [{h: "Seal each message", before: "make the homepage better", after: "Ask: hours and order button visible without scrolling on a phone. Done when both show on a small screen. Don't touch the menu."}],
+  models: [["Frontier", 87, 92], ["Flagship", 81, 89], ["Fast", 64, 79], ["Small", 42, 66]],
+  start: {h: "Start here: decide with a reason", p: "Whenever you're about to say 'either is fine', say 'pick X, because A'. Catching it one message later counts."},
+  recipe: [["Clear ask (14)",40,60],["Finish line (12)",30,55],["Context and intent (10)",67.5,67.5],["Decisions (10)",30,60],["Standing rules (8)",32.5,55],["Boundaries (8)",45,65],["Feedback (10)",57.5,75],["Checks (10)",37.5,65],["Systems (8)",45,60],["Aim (10)",57.5,70]],
+  recipeNote: "All targets reached: 63.1, B-.",
+  flow: [
+    {h: "1. Decide with a reason", effort: 1, payoff: 5, points: 3.0, close: "You already give reasons for your rules.", why: "Handed-off choices leave the model guessing; Decisions is a low bar.", drill: "Swap 'either is fine' for 'pick whichever ___'.", catch: "You hear 'you pick'. Send the reason as a follow-up.", tech: "Decision criteria in delegation."},
+    {h: "2. The closing line", effort: 2, payoff: 5, points: 3.0, close: "One of your messages already has Done when and Don't touch.", why: "Most asks have no finish line.", drill: "End each work message with Ask, Done when, Don't touch.", catch: "No single sentence is the ask. Send the closing line as a second message.", tech: "Bottom line up front plus acceptance criteria."}
+  ],
+  stretch: [
+    {h: "Checks that run themselves", effort: 4, payoff: 3, points: 2.8, why: "Without them you stay the only tester.", first: "Ask for one check per fix and read only its one-line name.", when: "After the closing line is a habit (week 3).", tech: "Regression tests, automated verification."}
+  ],
+  path: [
+    {h: "Week 1: D+ to C", skills: "Skills 1 and 2", score: "50.0", know: "No choice handed off without a reason; 5 messages in a row with an Ask line."},
+    {h: "Weeks 2 to 3: C to C+", skills: "Skills 3 to 6", score: "57.4", know: "No message with more than one unnumbered job; every big job started with a read-back."},
+    {h: "Weeks 3 to 4: C+ to B-", skills: "Skills 7 and 8", score: "60.4", know: "Each rule exists in one place; three days without checking in."}
+  ],
+  checklist: ["One job, or numbered?", "Did I say the ask?", "Did I say what done looks like?", "Did I say what not to touch?", "If I left a choice, did I give the reason?"],
+  checkNote: "Four or five yeses is a B-grade message.",
+  how: "Four independent reviewers (craft, agents, field practitioner, skeptic) scored ten dimensions; scores combined by median and weighted."
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const tech = t => t ? `<details><summary>Technical version</summary><p>${esc(t)}</p></details>` : "";
+const pts = (items, cls) => items.map(i => `<div class="pt ${cls}"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${tech(i.tech)}</div>`).join("");
+document.title = DATA.title;
+$("title").textContent = DATA.title;
+$("verdict").textContent = DATA.verdict;
+$("grades").innerHTML = DATA.grades.map(g => `<div class="card"><div class="lab">${esc(g.label)}</div><div class="big">${esc(g.grade)}</div><p>${esc(g.note)}</p></div>`).join("");
+$("coverage").textContent = DATA.coverage;
+$("idea").innerHTML = `<p>${esc(DATA.idea.text)}</p>${tech(DATA.idea.tech)}`;
+$("bars").innerHTML = DATA.dims.map(([n, v]) => `<div class="bar"><span>${esc(n)}</span><div class="track"><div class="fill ${v < 45 ? "lo" : v < 70 ? "mid" : ""}" style="width:${v}%"></div></div><span class="num">${v}</span></div>`).join("");
+$("strong").innerHTML = pts(DATA.strong, "good");
+$("weak").innerHTML = pts(DATA.weak, "weak");
+$("fixes").innerHTML = DATA.fixes.map(f => `<div class="pt"><h3>${esc(f.h)}</h3><p><b>Before:</b> ${esc(f.before)}</p><p><b>After:</b> ${esc(f.after)}</p></div>`).join("");
+$("models").innerHTML = `<tr><th>Model tier</th><th>First try now</th><th>With fixes</th></tr>` + DATA.models.map(([m, a, b]) => `<tr><td>${esc(m)}</td><td>${a}%</td><td>${b}%</td></tr>`).join("");
+$("ahead").textContent = DATA.ahead;
+$("startH").textContent = DATA.start.h; $("startP").textContent = DATA.start.p;
+$("recipe").innerHTML = DATA.recipe.map(([n, v, g]) => `<div class="bar"><span>${esc(n)}</span><div class="track">${g > v ? `<div class="ghost" style="width:${g}%"></div>` : ""}<div class="fill ${v < 45 ? "lo" : v < 70 ? "mid" : ""}" style="width:${v}%"></div></div><span class="num">${v}${g > v ? "→" + g : ""}</span></div>`).join("");
+$("recipeNote").textContent = DATA.recipeNote;
+$("flow").innerHTML = DATA.flow.map(k => `<div class="pt good"><h3>${esc(k.h)}</h3><p class="small">Effort ${k.effort} · payoff ${k.payoff} · +${k.points} points</p><p><b>You're close:</b> ${esc(k.close)}</p><p><b>Why it matters:</b> ${esc(k.why)}</p><p><b>Drill:</b> ${esc(k.drill)}</p><p><b>Catch and correct:</b> ${esc(k.catch)}</p>${tech(k.tech)}</div>`).join("");
+$("stretch").innerHTML = DATA.stretch.map(k => `<div class="pt stretch"><h3>${esc(k.h)}</h3><p class="small">Effort ${k.effort} · payoff ${k.payoff} · +${k.points} points</p><p><b>Why it's necessary anyway:</b> ${esc(k.why)}</p><p><b>First step:</b> ${esc(k.first)}</p><p><b>When to start:</b> ${esc(k.when)}</p>${tech(k.tech)}</div>`).join("");
+$("path").innerHTML = DATA.path.map(p => `<div class="pt"><h3>${esc(p.h)}</h3><p>${esc(p.skills)}. Projected ${esc(p.score)}.</p><p><b>You'll know when:</b> ${esc(p.know)}</p></div>`).join("");
+$("check").innerHTML = DATA.checklist.map((q, i) => `<p>${i + 1}. ${esc(q)}</p>`).join("") + `<p><b>${esc(DATA.checkNote)}</b></p>`;
+$("weekly").innerHTML = `<tr><th>Week</th><th>Messages passing (of last 10)</th><th>Milestones hit</th></tr>` + [1,2,3,4].map(w => `<tr><td>${w}</td><td></td><td></td></tr>`).join("");
+$("how").textContent = DATA.how;
+</script>
+</body>
+</html>

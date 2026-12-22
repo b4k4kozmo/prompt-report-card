@@ -1,0 +1,145 @@
+{
+  "_note": "Made-up scores for the sample prompts. Shape of the input to scoring/score.py.",
+  "evidence": {
+    "prompts": 15,
+    "days": 6
+  },
+  "reviewers": {
+    "craft": {
+      "clear_ask": 40,
+      "finish_line": 30,
+      "context_intent": 70,
+      "decisions": 30,
+      "rule_hygiene": 35,
+      "boundaries": 45,
+      "feedback": 60,
+      "verification": 40,
+      "systems": 45,
+      "aim": 60
+    },
+    "agents": {
+      "clear_ask": 45,
+      "finish_line": 35,
+      "context_intent": 65,
+      "decisions": 35,
+      "rule_hygiene": 30,
+      "boundaries": 50,
+      "feedback": 55,
+      "verification": 45,
+      "systems": 50,
+      "aim": 55
+    },
+    "goal": {
+      "clear_ask": 40,
+      "finish_line": 30,
+      "context_intent": 75,
+      "decisions": 30,
+      "rule_hygiene": 40,
+      "boundaries": 45,
+      "feedback": 65,
+      "verification": 35,
+      "systems": 45,
+      "aim": 65
+    },
+    "skeptic": {
+      "clear_ask": 30,
+      "finish_line": 25,
+      "context_intent": 60,
+      "decisions": 25,
+      "rule_hygiene": 30,
+      "boundaries": 40,
+      "feedback": 50,
+      "verification": 35,
+      "systems": 40,
+      "aim": 55
+    }
+  },
+  "unassisted": 38,
+  "results": 62,
+  "models": {
+    "Frontier model": "frontier",
+    "Flagship model": "strong",
+    "Fast model": "mid",
+    "Small model": "small"
+  },
+  "goal_grades": [
+    "C",
+    "B-"
+  ],
+  "skills": [
+    {
+      "name": "Decide with a reason",
+      "dimension": "decisions",
+      "target": 60,
+      "effort": 1,
+      "frequent": true
+    },
+    {
+      "name": "Say what not to touch",
+      "dimension": "boundaries",
+      "target": 65,
+      "effort": 1
+    },
+    {
+      "name": "Feedback as expected behaviour",
+      "dimension": "feedback",
+      "target": 75,
+      "effort": 1
+    },
+    {
+      "name": "Read it back before big jobs",
+      "dimension": "verification",
+      "target": 50,
+      "effort": 1
+    },
+    {
+      "name": "Number your jobs",
+      "dimension": "clear_ask",
+      "target": 60,
+      "effort": 2,
+      "frequent": true
+    },
+    {
+      "name": "The closing line",
+      "dimension": "finish_line",
+      "target": 55,
+      "effort": 2,
+      "frequent": true
+    },
+    {
+      "name": "Replace, don't stack",
+      "dimension": "rule_hygiene",
+      "target": 55,
+      "effort": 2
+    },
+    {
+      "name": "One list of what needs you",
+      "dimension": "systems",
+      "target": 60,
+      "effort": 2
+    },
+    {
+      "name": "One prompt a week at the bottleneck",
+      "dimension": "aim",
+      "target": 70,
+      "effort": 3
+    },
+    {
+      "name": "Checks that run themselves",
+      "dimension": "verification",
+      "target": 65,
+      "effort": 4
+    }
+  ],
+  "targets": {
+    "clear_ask": 60,
+    "finish_line": 55,
+    "decisions": 60,
+    "rule_hygiene": 55,
+    "boundaries": 65,
+    "feedback": 75,
+    "verification": 65,
+    "systems": 60,
+    "aim": 70
+  }
+}
