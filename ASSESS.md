@@ -199,6 +199,32 @@ Optional: a Listen button that reads a 2 to 3 minute spoken summary (grades, top
 
 Publish the page privately and give the user the link with a short summary: the straight grade, one curve grade with its population, the top strength, the top fix, the first drill to try today, and how many skills it takes to reach the next grade. Offer to re-run it in a few weeks.
 
+## Step 11. Offer to remember it (optional, ask first)
+
+After the report is delivered, offer once, in one line, to save this kit as a skill so the user can re-run it later by saying **"grade my prompts"** or **"run my prompt report card"**, without fetching this repository again. Then wait. Do nothing unless the user says yes in their own words; no answer, or anything else, means no.
+
+When you ask, say plainly what would happen:
+
+- **Claude Code** (terminal, desktop app, IDE): a folder `~/.claude/skills/prompt-report-card/` is created, holding `skill/SKILL.md` from this repository plus copies of `ASSESS.md`, `rubric/`, `scoring/`, `template/` and `fonts/`. Nothing else on their machine changes. On a yes, from the repository folder:
+
+  ```
+  mkdir -p ~/.claude/skills/prompt-report-card
+  cp skill/SKILL.md ASSESS.md ~/.claude/skills/prompt-report-card/
+  cp -r rubric scoring template fonts ~/.claude/skills/prompt-report-card/
+  ```
+
+  If a folder by that name already exists, say so and ask before replacing it.
+- **claude.ai and the Claude desktop and mobile apps:** Claude can't install skills there itself. On a yes, make a zip of the same folder (`prompt-report-card/` with `SKILL.md` at its top) and give it to the user, with one line: upload it in Settings where skills are added (custom skills need a plan with code execution turned on).
+- **Anywhere else** (API, other apps): skip this step, or tell the user the skill folder is `skill/SKILL.md` plus the kit files, if they ask.
+
+Show the user `skill/SKILL.md` before saving it if they want to see it, and say how to remove it: delete that folder in Claude Code, or remove the skill in Settings on claude.ai.
+
+Rules for this step:
+
+- Ask; never install silently, and never write to the user's settings, memory, CLAUDE.md, project instructions or other skills.
+- The skill only runs this assessment. Don't add anything to it that changes how Claude behaves otherwise.
+- Install it only from this repository's own files, unchanged.
+
 ---
 
 ### Rules that always hold

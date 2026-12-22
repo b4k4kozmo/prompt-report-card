@@ -34,6 +34,15 @@ Claude maps every place you prompt it, gathers as much history as it can reach, 
 
 The more sources it can reach, the firmer the grades. Prompts typed into a tool that doesn't keep history can't be read, and the report says so.
 
+## Remember it as a skill (optional)
+
+At the end of a run, Claude offers once to save the kit as a skill, so next time you can just say **"grade my prompts"** or **"run my prompt report card"** without linking this repo again. It only does this if you say yes, and the skill only runs the assessment: it doesn't change anything else about how Claude works.
+
+- **Claude Code:** it saves a folder at `~/.claude/skills/prompt-report-card/`. To remove it, delete that folder.
+- **claude.ai and the Claude apps:** Claude hands you a zip to upload in Settings, where skills are added. Remove it there.
+
+You can also install it yourself: copy `skill/SKILL.md`, `ASSESS.md` and the `rubric`, `scoring`, `template` and `fonts` folders into one folder named `prompt-report-card` in your skills folder. As with any skill, read it before you install it: `skill/SKILL.md` is short.
+
 ## What's in here
 
 | Path | What it is |
@@ -51,6 +60,7 @@ The more sources it can reach, the firmer the grades. Prompts typed into a tool 
 | `scoring/extract_prompts.py` | Pulls your own prompts from Claude Code transcripts, a claude.ai export, a text file, or prompt files gathered elsewhere, then merges, dedupes and counts them. Reads local files only. |
 | `scoring/weights.json` | Weights, grade bands, population priors, model tiers. Edit to taste. |
 | `template/report.html` | A phone-first page with a place for every section, in the Kami 16 palette with the Valley Creek pixel font for headings. One file. |
+| `skill/SKILL.md` | The optional skill: lets you say "grade my prompts" later without the repo. |
 | `fonts/ValleyCreek.woff2` | The heading font, by b4k4kozmo (also embedded in the template). |
 | `examples/` | Fifteen made-up prompts, their scores, and the report they produce. |
 
