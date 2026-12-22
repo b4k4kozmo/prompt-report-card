@@ -121,7 +121,7 @@ Skills 4 to 9 follow the same pattern; see `rubric/skills-library.md` for their 
 
 ### Stretch skill, assessed separately
 
-**Checks that run themselves** (effort 4, payoff 3, +2.8 points)
+**Checks that run themselves** (effort 4, payoff 2, +1.5 points after the read-back skill, +2.8 on its own)
 - *Why it's necessary anyway:* the order form broke twice, and you only found out by trying it. Without an automatic check, you stay the only tester.
 - *Scaffolded first step:* for each fix to the order form, ask "add a check that fails if this breaks again, and tell me its name in one line." Read the name, not the code.
 - *When to start:* after the closing line is a habit (week 3).

@@ -13,26 +13,62 @@ Be honest. The user asked for a report card, not a pep talk. Credit real strengt
 - Publish the page **privately** to the user. Never make it public or share it unless they ask.
 - Don't write what you learn into long-term memory unless the user asks.
 
-## Step 1. Gather the prompts
+## Step 1. Gather the prompts, from every place the user talks to Claude
 
-Use whatever the user has, in this order of preference, and tell them which you used:
+Most people use more than one Claude: a chat app on their phone, Claude Code on one or two computers, a project or team workspace, maybe the API. A report built from one of them grades a slice of the person. So first **map where they prompt**, then collect from every place you can reach, merge, and say plainly what you couldn't reach.
 
-1. **Claude Code transcripts** on this machine: `~/.claude/projects/**/*.jsonl`. With this repository, run `python3 -I scoring/extract_prompts.py ~/.claude/projects > prompts.jsonl`.
-2. **A claude.ai data export** (`conversations.json`), same script.
-3. **This conversation and past chats** you can search or read.
-4. **Prompts the user pastes** or saves to a text file, one per paragraph.
+### 1a. Map the sources
 
-Aim for at least 30 prompts; 100+ over a week or more is better. Also collect any saved instructions, skills, templates or project memory files the user relies on, since those are part of how they prompt.
+Check what this session can actually see, and ask the user only for what you can't find yourself:
 
-Ask the user one question if you don't already know it: **what are you mainly trying to get done with AI?** If they'd rather not say, infer it from what they work on most and label it as inferred.
+- **Your own tools.** Look for tools that list or search past work: past-chat search, a project or channel timeline, thread readers, remote or cloud session lists, session search, memory files. Use every one that reaches the user's own prompts.
+- **Connected devices.** If the user runs Claude on several machines (a laptop, a desktop, a handheld, a cloud box) and your tools list them or their sessions, each one is a source.
+- **Saved instructions.** Project instructions, CLAUDE.md files, saved preferences, skills, templates and memory files are part of how they prompt. Collect them too (they feed dimensions 5 and 9).
+
+Write the map down as a short list: source, how you'll reach it, reachable yes or no.
+
+### 1b. Collect from each source
+
+Use the recipe that fits each source. Every recipe ends in the same shape: a `prompts.jsonl` file with one JSON object per line, `{"source", "time", "text"}`, holding **only the user's own messages**. Run `python3 -I scoring/extract_prompts.py` on whatever you collected to clean, dedupe and count it.
+
+| Where they prompt | How to collect |
+|---|---|
+| **Claude Code** (terminal, desktop app, IDE) on the machine you're running on | `python3 -I scoring/extract_prompts.py ~/.claude/projects > prompts-THISMACHINE.jsonl`. On Windows the folder is `%USERPROFILE%\.claude\projects`. |
+| **Claude Code on other machines** | Run the same command on each machine (or ask a Claude session there to run it) and bring the files back. If your tools can message or start sessions on those machines, ask each one to run the script and send its file. |
+| **Claude Code on the web / cloud sessions** | Each cloud session keeps its own transcript in its own container. Use a session-listing or session-search tool if you have one and copy out the user's turns; otherwise run the script inside one of those sessions. |
+| **claude.ai** (web, desktop and mobile apps) | Best: a data export (Settings, then Privacy, then Export data) gives `conversations.json`; run the script on it. In a live chat: use past-chat search to pull the user's own messages, as many as you can reach. |
+| **A project, channel or workspace with a timeline** (for example Claude Duet, or any app where a coordinator chat routes work to other sessions) | Page through the timeline oldest first with its fetch tool and keep messages whose author is the user. Read threads too: the user's replies inside threads are prompts. Big pages may come back saved to a file; read the file with a small script instead of by eye. Save each message as `{"source": "timeline", "time", "text"}`. Remember that work this chat handed to sessions on other devices was prompted there too: collect those as well, or list them as out of reach. |
+| **The API, Console or Workbench** | The user's own application logs: keep turns with `role: "user"` that the person wrote (not end users' messages), plus the system prompts they wrote. Convert to the same JSONL shape. |
+| **Anything else** | Prompts the user pastes, or a text file with one prompt per paragraph (`extract_prompts.py notes.txt`). |
+
+Merge everything into one file: `python3 -I scoring/extract_prompts.py prompts-*.jsonl conversations.json > prompts.jsonl`. The script accepts its own output as input and drops exact duplicates, so the same prompt seen from two places counts once.
+
+Keep out: the assistant's replies, tool output, messages from other people, and text the user only pasted or forwarded from someone else.
+
+**Gather everything you can reach, by default.** More history means firmer scores, fairer evidence and a better plan, so don't stop at a minimum or a quick sample: go back as far as each source allows, across every source on the map. The floor is 30 prompts; 100+ over a week or more gives high confidence. Only sample if a source is too big to read at all, and say so.
+
+### 1c. The goal
+
+You need one fact: **what is the user mainly trying to get done with AI?** If their own messages already say it, use their words and say where it came from. If not, and they're here to answer, ask once. If they're not (a test run, an unattended run) or would rather not say, infer it from what they work on most and label it as inferred. Don't stop the whole assessment to wait for this answer.
 
 ## Step 2. Check coverage
 
-Write down: how many prompts, over how many days, which kinds of task, and what you couldn't reach (for example, a tool whose history isn't saved). This sets the confidence level and goes on the page.
+Write down, for the page:
+
+- **Prompts:** how many, and how many words.
+- **Days:** the calendar span from the first prompt to the last, counting both days (Dec 18 to Dec 22 is 5 days). Confidence uses this number.
+- **Sources covered and not covered:** the map from Step 1a, with counts per source. Name every place you know the user prompts but couldn't reach (another machine, a tool with no saved history, threads you couldn't open).
+- **Thin dimensions:** if a missing source is where a kind of work happens, say which dimensions lean on less evidence. For example, if Claude Code on their other machines was out of reach, the agent dimensions (6, 8, 9) are judged from what reached the chat you could read.
+
+This sets the confidence level and goes in the coverage line and the "How this was graded" section.
 
 ## Step 3. Four independent reviewers
 
 Run four reviewers. If you can start subagents, start one per reviewer in parallel and give each the same prompts; otherwise do them one after another and write each set of scores down before starting the next. Reviewers must not see each other's scores first.
+
+How to hand the prompts over: give every reviewer the **path** to the same `prompts.jsonl` (and to the saved instructions), not a pasted copy, plus `rubric/dimensions.md` and `rubric/reviewer-brief.md`, which holds a ready-made brief and the JSON shape to write back. Each reviewer writes its scores to its own file.
+
+Big sets: everything gathered is kept and counted. Up to about 40,000 words, every reviewer reads every prompt. Above that, each reviewer runs counts across all prompts with a small script (how many have a numbered list, a "done when", a hand-back like "whatever you think") and reads a sample of at least 150 prompts spread evenly over the whole time range, plus every prompt over 500 words. Say on the page that a sample was read.
 
 | Reviewer | Lens |
 |---|---|
@@ -69,7 +105,7 @@ With this repository: write the scores to a JSON file shaped like `examples/samp
 - **Straight grade:** A+ 86+, A 80, A− 75, B+ 70, B 65, B− 60, C+ 55, C 50, C− 45, D+ 40, D 35, D− 30, F below 30.
 - **Percentiles** under three assumed populations (normal, mean/SD): general AI-assistant users 35/12; everyday users of one assistant 45/12; daily agent and automation power users 60/10. `percentile = Φ((score − mean)/SD)`, clamped 1–99.
 - **Curve grade** from percentile: A+ 97+, A 90, A− 80, B+ 70, B 60, B− 50, C+ 45, C 35, C− 25, D 10, F below 10.
-- **Confidence:** high = 100+ prompts over 7+ days and no spread above 15; medium = 30+ prompts and no spread above 25; else low.
+- **Confidence:** days = calendar span from first to last prompt, both days counted. High = 100+ prompts over 7+ days and no spread above 15; medium = 30+ prompts and no spread above 25; else low.
 - **Assist gap** = results score − unassisted score, if you can judge results from how the user reacted to outputs.
 
 These populations are **priors, not data**. Nobody has a real percentile table for prompting. Say so on the page, and always say which population each curve grade uses.
@@ -86,7 +122,7 @@ Check any fact about platforms, deadlines or prices against a current source and
 
 ## Step 6. Fit on each current model
 
-Look up the current model lineup from the maker's own pages and recent reviews (cite them). Give each model a tier and tolerance T: frontier 0.80, strong 0.70, mid 0.45, small 0.10.
+Look up the current lineup of **the models the user actually uses** (usually Claude's: Anthropic's models overview page is enough; add another maker's lineup only if the user uses it). Cite the page you read. Give each model a tier from how the maker describes it, and the tolerance T for that tier: frontier 0.80 (the maker's largest, long-running agent model), strong 0.70 (the main flagship), mid 0.45 (the fast, good-value model), small 0.10 (the smallest, cheapest). If the lineup page can't be reached, say so and use the tiers without model names.
 
 Clarity C = weighted mean of dimensions 1, 2, 4, 5 and 6. **First-try landing % = C + (100 − C) × T.** Show it now and with the level-up targets. Add one line per model on how this user's style lands there.
 
@@ -106,7 +142,7 @@ This is the part most people read twice, so give it the most care. Full method: 
 |---|---|---|
 | Decide with a reason ("pick X because A", not "either is fine") | Decisions | 1–2 |
 | Number your jobs | Clear ask | 1–2 |
-| The closing line: Ask, Done when, Don't touch | Clear ask, Finish line | 2 |
+| The closing line: Ask, Done when, Don't touch | Finish line (it also helps Clear ask; score it on one) | 2 |
 | Say the shape you want (length, audience, order) | Context | 1–2 |
 | Say what not to touch | Boundaries | 1–2 |
 | Feedback as expected behaviour ("it should ___ when ___") | Feedback | 2 |
@@ -125,7 +161,7 @@ This is the part most people read twice, so give it the most care. Full method: 
 
 For each, set a **target** dimension score (usually +15 to +30, max 85) and **Effort 1–5**: 1 = a habit tweak they already do a rough version of (cite the evidence), 2 = new habit with no new knowledge, 3 = new habit plus one setup or cleanup session, 4 = needs new knowledge, 5 = real study or new tools. Mark it **frequent** if the pattern shows up in over 30% of prompts.
 
-**8c. Rank them.** Points = (target − current) × weight / 100. Payoff 1–5 from points (4+ → 5, 3 → 4, 2 → 3, 1 → 2, else 1), +1 if frequent (max 5). **Priority = Payoff × (6 − Effort).** Effort 1–3 are **flow skills**, ranked first. Effort 4–5 are **stretch skills**, ranked separately and placed after every flow skill, even when their payoff is higher. Keep the necessary stretch skills; don't drop them for being hard. With this repository, add the skills to the scores file and `score.py` does all of this.
+**8c. Rank them.** Points = (target − current) × weight / 100, where current is the score **after the skills ranked before it**, so two skills on the same dimension are never counted twice. Build the list one skill at a time: the highest priority from the current scores goes next. Payoff 1–5 from points (4+ → 5, 3 → 4, 2 → 3, 1 → 2, else 1), +1 if frequent (max 5). **Priority = Payoff × (6 − Effort).** Effort 1–3 are **flow skills**, ranked first. Effort 4–5 are **stretch skills**, ranked separately and placed after every flow skill, even when their payoff is higher. Keep the necessary stretch skills; don't drop them for being hard. With this repository, add the skills to the scores file and `score.py` does all of this.
 
 **8d. Write a card for each skill:** name; effort and payoff in plain words; **You're close** (the strength or rough version they already have); **Why it matters** (dimension, points, what goes wrong without it); **Drill** (one concrete thing for the next few prompts, doable by voice or typing); **Catch and correct** (the sign they slipped and the one-line fix; correcting one message later counts as practice); and a collapsed technical name. Stretch cards also get: **why it's necessary anyway**, a **scaffolded first step** where AI does the hard part and explains it in one line, and **when to start**.
 
@@ -137,12 +173,12 @@ For each, set a **target** dimension score (usually +15 to +30, max 85) and **Ef
 
 ## Step 9. Build the page
 
-Make one page (an artifact or a single HTML file; `template/report.html` is a starting point). Phone first, works in light and dark mode, large tap targets, plain language. Every finding opens with a plain sentence; put the technical name and numbers in a collapsible "Technical version" under it.
+Make one page (an artifact or a single HTML file). `template/report.html` has a place for every section below and works as one file: copy it and fill in its `DATA` object; a section with no data hides itself. Its look is the Kami 16 palette with a pixel-font for headings, embedded in the file; change the colour variables at the top if you want a different look. Phone first, works in light and dark mode, large tap targets, plain language. Every finding opens with a plain sentence; put the technical name and numbers in a collapsible "Technical version" under it.
 
 Sections, in order:
 
 1. **Header:** one-sentence verdict.
-2. **Grades:** straight grade and score; curve grades for each population with percentiles; unassisted score; confidence and coverage. Label estimates as estimates and say the straight grade is the one to move.
+2. **Grades:** straight grade and score; curve grades for each population with percentiles; unassisted score; confidence and coverage, including which sources were covered and which weren't. Label estimates as estimates and say the straight grade is the one to move.
 3. **The big idea:** the one pattern that explains most of the score, in an everyday comparison, and the single habit that fixes most of it.
 4. **Report card by dimension:** a bar per dimension, with the spread flagged where reviewers disagreed.
 5. **Where you excel** (8a) and **where you're ahead of most people**.

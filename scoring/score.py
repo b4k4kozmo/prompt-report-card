@@ -47,38 +47,22 @@ def payoff_rating(points):
 def skill_plan(skills, scores, dims, cfg, goal_grades=None):
     """Rank skills and find the path to the next two grades.
 
-    Each skill: {"name", "dimension", "target", "effort"}.
+    Each skill: {"name", "dimension", "target", "effort"} (one dimension each;
+    a skill that helps two dimensions is scored on the one it helps most).
     effort 1-5: 1 = a habit tweak the user is close to, 5 = real study.
-    gain  = overall points if that dimension reaches its target
+    gain  = overall points the skill adds from where the score stands when
+            it is reached in the plan, so two skills on the same dimension
+            are never counted twice
     payoff = 1-5 from gain (4+ pts = 5, 3 = 4, 2 = 3, 1 = 2, less = 1),
              plus 1 (max 5) if the skill has "frequent": true
     priority = payoff x (6 - effort)   (high payoff, low effort first)
-    Skills with effort 4-5 are "stretch": they are ranked separately and only
-    enter the path after every flow skill, so practice starts with the flow.
+    The plan is built greedily: at each step the remaining skill with the
+    highest priority (from the current scores) goes next. Skills with effort
+    4-5 are "stretch": they only enter after every flow skill, so practice
+    starts with the flow. "points_alone" is what the skill would add on its
+    own from today's scores.
     """
-    rows = []
-    for sk in skills:
-        k = sk["dimension"]
-        if k not in scores:
-            continue
-        gain = max(0.0, (sk["target"] - scores[k]) * dims[k]["weight"] / 100)
-        pay = min(5, payoff_rating(gain) + (1 if sk.get("frequent") else 0))
-        eff = sk["effort"]
-        rows.append({
-            "name": sk["name"],
-            "dimension": dims[k]["name"],
-            "effort": eff,
-            "payoff": pay,
-            "priority": pay * (6 - eff),
-            "points": round(gain, 1),
-            "kind": "stretch" if eff >= 4 else "flow",
-            "_key": k,
-            "_target": sk["target"],
-        })
-    flow = sorted([r for r in rows if r["kind"] == "flow"], key=lambda r: (-r["priority"], r["effort"]))
-    stretch = sorted([r for r in rows if r["kind"] == "stretch"], key=lambda r: (-r["priority"], r["effort"]))
-
-    # Walk flow skills, then stretch, tracking the score after each.
+    pool = [sk for sk in skills if sk["dimension"] in scores]
     current = dict(scores)
     start = weighted(current, dims)
     start_grade = band(start, cfg["grade_bands"])
@@ -87,18 +71,45 @@ def skill_plan(skills, scores, dims, cfg, goal_grades=None):
     if goal_grades:
         by_letter = {letter: f for f, letter in cfg["grade_bands"]}
         milestones = sorted(by_letter[g] for g in goal_grades if g in by_letter and by_letter[g] > start) or milestones
-    path, reached = [], {}
-    for r in flow + stretch:
-        k = r["_key"]
-        current[k] = max(current[k], r["_target"])
-        sc = round(weighted(current, dims), 1)
-        g = band(sc, cfg["grade_bands"])
-        path.append({"skill": r["name"], "score_after": sc, "grade_after": g})
-        for m in milestones:
-            if sc >= m and m not in reached:
-                reached[m] = {"grade": band(m, cfg["grade_bands"]), "score": m, "after_skill": r["name"], "skills_needed": len(path)}
-    for r in rows:
-        r.pop("_key"); r.pop("_target")
+
+    def rate(sk, cur):
+        k = sk["dimension"]
+        gain = max(0.0, (sk["target"] - cur[k]) * dims[k]["weight"] / 100)
+        pay = min(5, payoff_rating(gain) + (1 if sk.get("frequent") else 0))
+        if gain == 0:
+            pay = 1
+        return gain, pay, pay * (6 - sk["effort"])
+
+    flow, stretch, path, reached = [], [], [], {}
+    for kind, group in (("flow", [s for s in pool if s["effort"] <= 3]), ("stretch", [s for s in pool if s["effort"] >= 4])):
+        left = list(group)
+        while left:
+            rated = [(sk, *rate(sk, current)) for sk in left]
+            rated.sort(key=lambda r: (-r[3], r[0]["effort"], -r[1]))
+            sk, gain, pay, prio = rated[0]
+            left.remove(sk)
+            k = sk["dimension"]
+            alone = max(0.0, (sk["target"] - scores[k]) * dims[k]["weight"] / 100)
+            row = {
+                "name": sk["name"],
+                "dimension": dims[k]["name"],
+                "effort": sk["effort"],
+                "payoff": pay,
+                "priority": prio,
+                "points": round(gain, 1),
+                "points_alone": round(alone, 1),
+                "kind": kind,
+            }
+            if gain == 0:
+                row["note"] = "adds nothing to the score once the skills before it are reached; keep it only if it helps in other ways"
+            (flow if kind == "flow" else stretch).append(row)
+            current[k] = max(current[k], sk["target"])
+            sc = round(weighted(current, dims), 1)
+            g = band(sc, cfg["grade_bands"])
+            path.append({"skill": sk["name"], "score_after": sc, "grade_after": g})
+            for m in milestones:
+                if sc >= m and m not in reached:
+                    reached[m] = {"grade": band(m, cfg["grade_bands"]), "score": m, "after_skill": sk["name"], "skills_needed": len(path)}
     return {
         "start": {"score": round(start, 1), "grade": start_grade},
         "flow_skills": flow,

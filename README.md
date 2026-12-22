@@ -15,13 +15,24 @@ Then it tells you how to get better, in the order that's easiest for you:
 
 ## How to use it
 
-In Claude Code, from a clone of this repo:
+Wherever you talk to Claude, say:
 
 ```
-Read ASSESS.md and follow it to assess my prompts.
+Read ASSESS.md from github.com/b4k4kozmo/prompt-report-card and follow it to assess my prompts.
 ```
 
-In a Claude chat, paste `ASSESS.md` (or link to it) and add your prompts, or let Claude search your past chats if it can.
+Claude maps every place you prompt it, gathers as much history as it can reach, and says on the page which sources it covered and which it couldn't.
+
+| Where you run it | What it can read |
+|---|---|
+| **Claude Code** (terminal, desktop app or IDE), from a clone of this repo | Every Claude Code transcript on that machine, via `scoring/extract_prompts.py ~/.claude/projects`. Run it on each machine you use and merge the files: the script dedupes. |
+| **Claude Code on the web / cloud sessions** | That session's own history, plus any sessions its tools can list or search. |
+| **claude.ai** (web, desktop or mobile) | Past chats it can search. For everything, export your data (Settings, Privacy, Export data) and give it `conversations.json`. |
+| **A project or coordinator chat** (for example Claude Duet) | The whole timeline and its threads, plus sessions on your other devices if its tools reach them. |
+| **The API** | Your own logs of the messages and system prompts you wrote, converted to one JSON line per prompt. |
+| **Anywhere else** | Prompts you paste, or a text file with one prompt per paragraph. |
+
+The more sources it can reach, the firmer the grades. Prompts typed into a tool that doesn't keep history can't be read, and the report says so.
 
 ## What's in here
 
@@ -32,13 +43,15 @@ In a Claude chat, paste `ASSESS.md` (or link to it) and add your prompts, or let
 | `rubric/scoring.md` | The math: combining reviewers, grade bands, curve populations, confidence, assist gap, model fit. |
 | `rubric/ai-use.md` | How the "how you use AI overall" section is judged. |
 | `rubric/rival-lens.md` | The rival's view. |
+| `rubric/reviewer-brief.md` | A ready-made brief for each of the four reviewers, and the JSON they write back. |
 | `rubric/level-up.md` | Strengths, skill ranking, skill cards, the path to the next two grades, the pre-send checklist and the weekly self-check. |
 | `rubric/skills-library.md` | 18 standard habits, each with signs you're close, a drill, how to catch a slip, a milestone, and the technical name. |
 | `rubric/fundamentals.md` | Named techniques, in plain words and technical terms. |
 | `scoring/score.py` | Turns reviewer scores into grades, percentiles, model fit, a ranked skill plan and the path to the next grades. Standard library only. |
-| `scoring/extract_prompts.py` | Pulls your own prompts from Claude Code transcripts, a claude.ai export, or a text file. Reads local files only. |
+| `scoring/extract_prompts.py` | Pulls your own prompts from Claude Code transcripts, a claude.ai export, a text file, or prompt files gathered elsewhere, then merges, dedupes and counts them. Reads local files only. |
 | `scoring/weights.json` | Weights, grade bands, population priors, model tiers. Edit to taste. |
-| `template/report.html` | A plain, phone-first page to start from. |
+| `template/report.html` | A phone-first page with a place for every section, in the Kami 16 palette with the Valley Creek pixel font for headings. One file. |
+| `fonts/ValleyCreek.woff2` | The heading font, by b4k4kozmo (also embedded in the template). |
 | `examples/` | Fifteen made-up prompts, their scores, and the report they produce. |
 
 Try the scorer on the example:
@@ -71,6 +84,16 @@ The method started as a one-off report card and was turned into a reusable kit. 
 - An evidence rule: every score needs at least two examples or a count.
 - Calibration anchors (30 / 60 / 90) for each dimension.
 - A level-up method: strengths used as levers, a library of 18 habits, priority = payoff × (6 − effort), flow skills before stretch skills, a computed path to the next two grades, a pre-send checklist, a weekly self-check, and a re-test on new prompts only.
+
+Changes after a first test run (a fresh Claude session running the kit on a real user, Dec 2026):
+
+- Gathering covers every kind of Claude (Code on each machine, cloud sessions, claude.ai, coordinator and project chats, the API) and collects everything reachable by default; the report lists sources covered and not covered, and which dimensions lean on less evidence.
+- The goal question no longer stops a run: a goal the user already stated is used, and an unattended run infers and labels it.
+- Reviewers get the same prompts file and a ready-made brief (`rubric/reviewer-brief.md`), with a sampling rule for very large histories.
+- Each skill is scored on one dimension, and the skill plan counts points from the running score, so two skills on the same dimension aren't counted twice.
+- "Days" is defined as the calendar span from first to last prompt.
+- The model lookup uses the models the user actually uses, from the maker's own page.
+- The template now has every section in Step 9 (fundamentals, redundant habits, strong users, how you use AI, the rival's view, reviewer spread, the long-run checklist and an optional Listen button).
 
 ## Test it in two minutes
 

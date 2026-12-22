@@ -4,83 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prompting report card</title>
+<meta name="claude:search" content="A prompting report card: grades for how someone writes prompts to an AI assistant on ten dimensions, curve grades, strengths, weak spots, before-and-after rewrites, a ranked list of habits to practise, the path to the next grade, how they use AI overall, per-model fit and a rival's view. Phone-first page in green and purple with pixel-font headings.">
 <!--
   Starting point for the report page. Fill in the DATA object at the bottom
-  (the sample values come from examples/sample-scores.json) and add or remove
-  sections as needed. Plain sentence first, technical detail in "tech".
+  (the sample values come from examples/sample-scores.json and
+  examples/sample-report.md). Every section in ASSESS.md Step 9 has a place
+  here; leave a section's data empty to hide it. Plain sentence first,
+  technical detail in "tech".
+
+  Look: the Kami 16 palette (greens, purples, blues and one amber accent) and
+  the Valley Creek pixel font for headings, both by b4k4kozmo. The font is
+  embedded below as a data URI (fonts/ValleyCreek.woff2 is the same file), so
+  the page works as one file. To restyle, change the colour variables in
+  :root; body text uses the system font.
 -->
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5f6f8,#111418);--panel:light-dark(#fff,#1b2027);--ink:light-dark(#15191e,#eef1f4);--soft:light-dark(#566170,#a9b4c0);--line:light-dark(#dde2e8,#2c333c);--accent:light-dark(#1f6f8b,#7cc4dd);--good:light-dark(#1d7a46,#7fd49a);--mid:light-dark(#9a6a00,#f0be5a);--bad:light-dark(#b03a48,#f29aa5)}
+@font-face{font-family:"Valley Creek";src:url("data:font/woff2;base64,d09GMgABAAAAAAhkAAoAAAAAnyQAAAgVAAEzMwAAAAAAAAAAAAAAAAAAAAAAAAAABmAAhCAKgqZggYBMATYCJAODDAuBSAAEIAWLKAcgG5lKUZQwzqIoyrKmRVGSF8n4qoAnM+ExKaerm4sOhz7Fxnw1CHpfNxSHIooZNzZKUU15mx+j3MMDzf3eyfbtti+mmDWNNLyKaknERCL2+fGbc6RyRMduVqpJkpHx2Mfx/6YZoilLFJ04uxeh0mNEqx44MEq183/Niwa75+eV2gvAUSTgtCnKb7bnDVY4/5tH69d0sS/PZUlXjimPsp9MvDhRgZiYkIAVnTF7kqrfAFFJ1+rvVX87/eApmyoW0RCVtqncCv55lFArFNXgn1jA04lCAQ9ZwiGVwH/fsp/uf2i+UiiRgpSpSbMrScbje++8av50VQ0pSI2xOIFVXObWbNMzDxM8WB1YzIKYvs/czIvm7wAfAoVAoRBYCAQKC4FAoFC4I5AjpM+ii0jgxfyfhcSEf0ADAEAAAAC2v68z8+gUFeKBIlSCwhNESHJBBYAECiQoAuJDh0LA8JM0R9XHyVaK3hA4KuonWyl4g99d4QUEwEPWbj/BNHkcwK4V8If9WGX/lF4AiAAAgJCGmIgEm8OxnbRphsu4Jm30CCOXHr+goFuQUZBRkpSRg0ZWgtWjScZJKUvzagmxK5WXUVBatE5uk5ASlZIWFpMU4oozIqKSIlIMwxXhSgqLi0ng6vVvzfxqfN6q6EdwnpXFxKJcUmIZ3wEw3FP38LSs66lm8wGl9y8126Yl5UIxS3jZtYqOxrU5Q9uE3q3msUBGarPK7ucIjUUV8miv+k7LoGzmnSQ9Zxjviaz0EsYDbgsvq7NaL3AgBhuLD/zjfC3E05lNFpBhhQVboVTVWXoFPDAFX4DMAlbnhGEhIjHb2ALMMhQAPbMLj4FUz8V4tnapfL8Lzzed+iLHfskxGUDuMMMOcOw9RuVL1s7kKUJfWIDoIM+mN8sWROeEvUc6HihQlVi3qQB3bIkmLYgva86I8UaX7ObhMZ5KIxYsdLI8cTtDqe0SXu2wnoda2UgOQeXGkaMRI8KMIqX6cjtxz+k2Kea0UTSBiW3+2eYTSYPbv3EuekBGXAd83vcy28zqjJv7m2etlmfxU1SQwbodMxLH4msQckOV6GECIbxhvaRuKeAMVSQ9jGBDqfPweMGTSqYbHlSdeakygqGG1gHw4stWbf7VKM2DpAs27kGgKTHSDjxruilwr+inNLiI6YNLSCmkfvrYYt+Dq24pUeBJKYzflde9l21r6ZGsMz+WUTyCR5B1RVJQ4H5l3X1naUk0203KkgwyGz07F3fXIAzie5bK7yEbdaBO0OdoDOGFdFcPUQDXfBimlki/cmvXw7pZ5OCFmxdFrG0PCm87EF7QiaBRxZnjyDnbh1BnWTzTYm+M0IHGO//qftQBfY16WFyREk2aBBaKdwLrNXmhesnPwdmWaNCIQBo+Y+b9slA01aNDERdXqpTkmPQOfu6ZPtfSwrvQHpAbuLo+K/2ln6HbcNJq8fzkhu1JDnFcW2Sk2rPUB85hkkvJl8XyAISQoAh7tUdxAAKRX181Fg/MY8dY4Q+rLGAdkMDjydrh0TKcRzyhBR2UDI/y3Nsjnw1fVBtiItasyM21s6zW26cJC6urLVecdeUemmfkgHMDrG/2g7M+0LHnyXBdIreL5jc0hHLmKTKiqy6n1y6j5IkOph1KqATEwhseFstoDc9F4hlxMgjQvvpw6HrzoZZYvaLquHrWXmN7ylRdZ1ptEygZl5XcIQDJrA11TCjBWZ8cIeWpa8nNhsr2HdkgwcarXxr20ATr+WpflqNiP7oO2Xe09rVyfOuke+ZJvN4e8eQsTigT4tP0ChmVXQz6eDSHEc0mZ7LehOcRE0embkSDSslBr4SS5MXbaUOqrGhWq28k/HeRaQ3iBL2AcVX/PtAmXHziHDO3iBHD+NlMi5cutJRWPg27lrhkXD8hcnpXYTUL+x5bja3XkrB2QR7q3BmK/Qg7zpmtjV9k6a2hmBROhCcHMpJnKdmielP3CfR3vo2FR1UTfeZxHalyYfVS8+7rINg5VQyY/o0tIZZ1wZEsCdGho2AHvfjq1NXAdBHTnMXeekNXLwy4K0twuh5VH7yCqqyOLjbgy4W0ACgkxt8x+kuJ8M2WoIvnSS6Vkl6KO3zMWZNzjCbtQlXsNJy8/fs5kI+ym/7Ners/hj7A870XftnkbQpA0wA/eflvFA/0gq8LAvxh1xd8QSykv7dqMS81zoOHM9WCPYJLew+lkUcwkRpbkC/QpC9Qyw6DT8jFP2i2l5r1ht2SsCXpTRNYQY1FHQSGYpnV1XMQYNdPA4B0i0aWsG0dIeMQLblKoOLIAFrHMiwpZ7SJ/CAg5xdBW/5wDIeDazJmdFwndWuAyhiCyQySL3MqkAW0RJawhLKnDfo5jQYnQDDITZAuTyBXkTiUaGxLXCwCdnMAIdM8JLcNKiI9aJ0msKS6pw0CEJDrH0FbM+AYnjJckzN9v+I6s3fbtbMhNxrBgizRAAZv0HBGOe1nO2k3aXoFaEZHTMiYYePHy8fuKWEwQVaVWs/DFciEE8ciB0prlmH1uyJdnjbnAXkmHI08EprWAYPsgFZnUgUpfmw65EhT405LildJ0Llq4lJr2bvwmfE0Yj7yDJMj1tBEIc9sI8cI4RmY2QZzSI0VnZ9xI1HRMHfXvHd3rytSSxoYvm5oxXmFLRM386jD5tjwuJyS96diWGi1bEdUeFJ28hFNA0N38rjH1JOSRh5F6w5fepBwTb4Xjkdk6b9nV54gNbE/cqPF4ydIJjLMtmNn/rigm1Qac7dfJ6E1KRDvwAMA") format("woff2");font-display:swap}
+:root{color-scheme:light dark;
+--kamiblack:#1A022B;--void:#400968;--purple:#7D268F;--pink:#C25CB1;--blush:#D39DBF;--teal:#04433A;--deep:#096840;--moss:#28793D;--green:#86BA86;--navy:#1A1443;--slate:#253A4E;--steel:#47666F;--sage:#7FA69A;--mist:#C0D3CD;--white:#F0F2EF;--amber:#DEA13C;
+--bg:var(--white);--panel:#fff;--ink:var(--kamiblack);--soft:var(--slate);--line:var(--mist);--accent:var(--purple);--head:var(--moss);--good:var(--moss);--mid:var(--amber);--bad:var(--pink);--ghost:var(--purple);
+--f-head:"Valley Creek",system-ui,-apple-system,"Segoe UI",sans-serif;--f-body:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:var(--kamiblack);--panel:var(--navy);--ink:var(--white);--soft:var(--sage);--line:var(--slate);--accent:var(--pink);--head:var(--green);--good:var(--green);--mid:var(--amber);--bad:var(--blush);--ghost:var(--blush)}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:var(--kamiblack);--panel:var(--navy);--ink:var(--white);--soft:var(--sage);--line:var(--slate);--accent:var(--pink);--head:var(--green);--good:var(--green);--mid:var(--amber);--bad:var(--blush);--ghost:var(--blush)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);overflow-x:clip}
 .in{max-width:920px;margin:0 auto;padding:0 16px}
-header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
-h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px;line-height:1.1}
-h2{font-size:24px;margin:0 0 10px;color:var(--accent)}
-h3{font-size:17px;margin:0 0 4px}
+header{background:var(--void);color:var(--white);padding:28px 0 18px;border-bottom:8px solid var(--moss)}
+header p{color:var(--mist)}
+h1{font:clamp(30px,7vw,46px)/1.05 var(--f-head);margin:0 0 8px;color:var(--white)}
+h2{font:30px/1.1 var(--f-head);margin:0 0 10px;color:var(--head)}
+h3{font:20px/1.2 var(--f-head);margin:14px 0 4px;color:var(--accent)}
+.pt h3,.card h3{margin-top:0}
 p{max-width:68ch;margin:6px 0 12px}
-section{padding:24px 0;border-bottom:1px solid var(--line)}
+section{padding:24px 0;border-bottom:4px dashed var(--line)}
+section:last-child{border:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
-.big{font-size:48px;font-weight:700;color:var(--accent);line-height:1}
+.big{font:48px/1 var(--f-head);color:var(--accent)}
 .lab,.small{font-size:14px;color:var(--soft)}
-.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
-.track{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
-.fill{height:100%;border-radius:999px;background:var(--good)}.fill.mid{background:var(--mid)}.fill.lo{background:var(--bad)}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{position:relative;height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.fill{position:relative;height:100%;border-radius:999px;background:var(--good)}.fill.mid{background:var(--mid)}.fill.lo{background:var(--bad)}
+.ghost{position:absolute;top:0;left:0;height:100%;border-radius:999px;background:var(--ghost);opacity:.3}
 .num{text-align:right;color:var(--soft);font-variant-numeric:tabular-nums}
-@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .track{grid-column:1/-1;grid-row:2}}
-.pt{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin:10px 0}
-.pt.good{border-left-color:var(--good)}.pt.stretch{border-left-color:var(--mid)}.callout{border:2px solid var(--accent);border-radius:12px;padding:12px 16px;margin:12px 0}.ghost{position:absolute;top:0;left:0;height:100%;border-radius:999px;background:var(--accent);opacity:.3}.track{position:relative}.pt.weak{border-left-color:var(--bad)}
+.flag{color:var(--mid);font-weight:700}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 5.5em}.bar .track{grid-column:1/-1;grid-row:2}}
+.pt{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--accent);border-radius:10px;padding:12px 14px;margin:10px 0}
+.pt.good{border-left-color:var(--good)}.pt.stretch{border-left-color:var(--mid)}.pt.weak{border-left-color:var(--bad)}
+.callout{border:3px solid var(--accent);border-radius:12px;padding:12px 16px;margin:12px 0;background:var(--panel)}
 details{margin-top:6px;font-size:14px;color:var(--soft)}
-summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--accent);font-weight:600}
-summary:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600}
+summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+a{color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .scroll{overflow-x:auto}
+.stackbar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0;background:var(--line)}
+.stackbar div{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+ul,ol{padding-left:22px}li{margin:4px 0}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--accent);background:var(--panel);color:var(--ink);cursor:pointer}
+[hidden]{display:none!important}
+footer{background:var(--void);color:var(--mist);padding:18px 0 36px;font-size:14px}
+footer a{color:var(--green)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header><div class="in"><h1 id="title"></h1><p id="verdict"></p></div></header>
 <main class="in">
-<section><h2>The grades</h2><div class="grid" id="grades"></div><p class="small" id="coverage"></p></section>
+<section><h2>The grades</h2><div class="grid" id="grades"></div><p class="small" id="coverage"></p>
+<div id="listenBox" hidden><button id="listen" type="button">Listen to the summary</button><p class="small" id="spoken"></p></div></section>
 <section><h2>The big idea</h2><div id="idea"></div></section>
-<section><h2>Report card</h2><div id="bars"></div></section>
-<section><h2>Where you excel</h2><div id="strong"></div><h3>Ahead of most people</h3><p id="ahead"></p></section>
-<section><h2>Where you're weak</h2><div id="weak"></div></section>
+<section><h2>Report card</h2><p class="small">The typical prompt, scored 0 to 100. ± is how far apart the four reviewers were; over 15 is flagged.</p><div id="bars"></div></section>
+<section id="sStrong"><h2>Where you excel</h2><div id="strong"></div><h3>Ahead of most people</h3><div id="ahead"></div></section>
+<section id="sWeak"><h2>Where you're weak</h2><div id="weak"></div></section>
+<section id="sFund"><h2>Fundamentals</h2><h3>You already do these, here are their names</h3><div id="fundUsed"></div><h3>You're missing these</h3><div id="fundMiss"></div></section>
+<section id="sRed"><h2>Redundant</h2><p>Things you keep saying that are already saved or already the default.</p><div id="redundant"></div></section>
+<section id="sDo"><h2>What strong users do that you don't</h2><div id="strongdo"></div><h3>Habits holding you back</h3><div id="habits"></div></section>
 <section><h2>Top fixes</h2><div id="fixes"></div></section>
 <section><h2>Level up</h2>
 <div class="callout"><h3 id="startH"></h3><p id="startP"></p></div>
 <h3>Your grade, as a recipe</h3><p class="small">Solid is today; the faint bar is the target.</p><div id="recipe"></div><p id="recipeNote" class="small"></p>
-<h3>Flow skills, easiest win first</h3><p class="small">Effort 1 is a habit tweak, 5 is real study.</p><div id="flow"></div>
+<h3>Flow skills, easiest win first</h3><p class="small">Effort 1 is a habit tweak, 5 is real study. Points count from where you'll be after the skills before it.</p><div id="flow"></div>
 <h3>Stretch skills, outside your level but necessary</h3><div id="stretch"></div>
 <h3>The fastest path</h3><div id="path"></div>
 <h3>Before you send</h3><div class="pt good" id="check"></div>
-<h3>Weekly self-check</h3><div class="scroll"><table id="weekly"></table></div>
+<h3>Weekly self-check</h3><div class="scroll"><table id="weekly"></table></div><p class="small">Re-run the full assessment on new prompts only in 2 to 4 weeks.</p>
 </section>
-<section><h2>Per model</h2><div class="scroll"><table id="models"></table></div></section>
-
-<section style="border:0"><h2>How this was graded</h2><p id="how"></p></section>
+<section id="sUse"><h2>How you use AI overall</h2><div id="use"></div></section>
+<section><h2>Per model</h2><p class="small">First-try landing: how much of what you want lands on the first try. An estimate from your clarity score and each model's tier.</p><div class="scroll"><table id="models"></table></div><ul id="modelLines"></ul></section>
+<section id="sRival"><h2>The rival's view</h2><div id="rival"></div></section>
+<section><h2>How this was graded</h2><div id="how"></div></section>
 </main>
+<footer><div class="in">Made with <a href="https://github.com/b4k4kozmo/prompt-report-card">Prompt Report Card</a> by b4k4kozmo.</div></footer>
 <script>
+{
 const DATA = {
   title: "Your prompting report card",
   verdict: "Great taste, loose asks.",
   grades: [
-    {label: "Straight grade", grade: "D+", note: "44 / 100, against good prompting"},
-    {label: "Curve: everyone who uses an AI assistant", grade: "B+", note: "about the 77th percentile"},
-    {label: "Curve: regular users of one assistant", grade: "C+", note: "about the 47th percentile"},
-    {label: "Curve: daily agent power users", grade: "F", note: "about the 5th percentile"}
+    {label: "Straight grade", grade: "D+", note: "44 / 100, against good prompting. This is the one to move."},
+    {label: "Curve: everyone who uses an AI assistant", grade: "B+", note: "about the 77th percentile (estimate)"},
+    {label: "Curve: regular users of one assistant", grade: "C+", note: "about the 47th percentile (estimate)"},
+    {label: "Curve: daily agent power users", grade: "F", note: "about the 5th percentile (estimate)"},
+    {label: "Unassisted score", grade: "D", note: "38: what a literal mid-sized model gets right from your words alone"},
+    {label: "Confidence", grade: "Low", note: "15 prompts over 6 days, one source"}
   ],
-  coverage: "Estimates. 15 prompts over 6 days, low confidence. Curve grades use assumed distributions, not real data.",
-  idea: {text: "You describe the feeling you want well, then leave the model to guess what to do with it. End each message with Ask, Done when, Don't touch.", tech: "Context 67.5 vs clear ask 40, finish line 30, decisions 30. Assist gap 24 points."},
-  dims: [["Context and intent",67.5],["Feedback on results",57.5],["Aiming AI at the real goal",57.5],["Boundaries and safety",45],["Reusable systems",45],["Clear ask",40],["Checks and verification",37.5],["Standing rules",32.5],["Finish line",30],["Decisions and priorities",30]],
+  coverage: "Estimates. Curve grades use assumed distributions, not real data. Sources: a pasted list of prompts; nothing else was reachable.",
+  spoken: "",
+  idea: {text: "You're good at the mood board and skip the work order. End each message with Ask, Done when, Don't touch.", tech: "Context 67.5 vs clear ask 40, finish line 30, decisions 30. Assist gap 24 points."},
+  dims: [["Context and intent",67.5,15],["Feedback on results",57.5,15],["Aiming AI at the real goal",57.5,10],["Boundaries and safety",45,10],["Reusable systems",45,10],["Clear ask",40,15],["Checks and verification",37.5,10],["Standing rules",32.5,10],["Finish line",30,10],["Decisions and priorities",30,10]],
   strong: [
     {h: "Your best bug report is a spec", p: "It says exactly what should happen, so anyone could test it. Makes finish lines easy: a finish line is this note written before the work.", tech: "Observable acceptance criteria in review."},
     {h: "You give reasons", p: "A rule with a reason covers cases you didn't list. Makes deciding with a reason easy: same sentence shape.", tech: "Rationale for constraints."}
   ],
-  ahead: "Asking for a plan with limits before building, which most people skip.",
+  ahead: [{h: "Plan first, with limits", p: "Asking for a plan and what won't be touched before building, which most people skip.", tech: "Plan confirmation with negative constraints."}],
   weak: [{h: "Several jobs in one message", p: "Number them or split them.", tech: "Task bundling; no priority order."}],
+  fundUsed: [["Show by example", "Few-shot prompting / reference examples", "'warm, hand-drawn, like a farmhouse kitchen'"]],
+  fundMiss: [["A finish line", "Acceptance criteria / definition of done", "'make the homepage better'"]],
+  redundant: [{h: "Restating the brand colours", p: "They're already in your saved instructions."}],
+  strongdo: [{h: "Say what done looks like", p: "Strong users end a request with what they'll see when it's finished."}],
+  habits: [{h: "'Either is fine'", p: "Handing choices back with no rule for picking."}],
   fixes: [{h: "Seal each message", before: "make the homepage better", after: "Ask: hours and order button visible without scrolling on a phone. Done when both show on a small screen. Don't touch the menu."}],
-  models: [["Frontier", 87, 92], ["Flagship", 81, 89], ["Fast", 64, 79], ["Small", 42, 66]],
   start: {h: "Start here: decide with a reason", p: "Whenever you're about to say 'either is fine', say 'pick X, because A'. Catching it one message later counts."},
   recipe: [["Clear ask (14)",40,60],["Finish line (12)",30,55],["Context and intent (10)",67.5,67.5],["Decisions (10)",30,60],["Standing rules (8)",32.5,55],["Boundaries (8)",45,65],["Feedback (10)",57.5,75],["Checks (10)",37.5,65],["Systems (8)",45,60],["Aim (10)",57.5,70]],
   recipeNote: "All targets reached: 63.1, B-.",
@@ -89,7 +136,7 @@ const DATA = {
     {h: "2. The closing line", effort: 2, payoff: 5, points: 3.0, close: "One of your messages already has Done when and Don't touch.", why: "Most asks have no finish line.", drill: "End each work message with Ask, Done when, Don't touch.", catch: "No single sentence is the ask. Send the closing line as a second message.", tech: "Bottom line up front plus acceptance criteria."}
   ],
   stretch: [
-    {h: "Checks that run themselves", effort: 4, payoff: 3, points: 2.8, why: "Without them you stay the only tester.", first: "Ask for one check per fix and read only its one-line name.", when: "After the closing line is a habit (week 3).", tech: "Regression tests, automated verification."}
+    {h: "Checks that run themselves", effort: 4, payoff: 2, points: 1.5, why: "Without them you stay the only tester.", first: "Ask for one check per fix and read only its one-line name.", when: "After the closing line is a habit (week 3).", tech: "Regression tests, automated verification."}
   ],
   path: [
     {h: "Week 1: D+ to C", skills: "Skills 1 and 2", score: "50.0", know: "No choice handed off without a reason; 5 messages in a row with an Ask line."},
@@ -97,34 +144,85 @@ const DATA = {
     {h: "Weeks 3 to 4: C+ to B-", skills: "Skills 7 and 8", score: "60.4", know: "Each rule exists in one place; three days without checking in."}
   ],
   checklist: ["One job, or numbered?", "Did I say the ask?", "Did I say what done looks like?", "Did I say what not to touch?", "If I left a choice, did I give the reason?"],
+  checkLong: ["Did I ask for the plan back first?", "Does it know when to stop, and what to do when stuck?", "Does it know where to put questions instead of stopping?"],
   checkNote: "Four or five yeses is a B-grade message.",
-  how: "Four independent reviewers (craft, agents, field practitioner, skeptic) scored ten dimensions; scores combined by median and weighted."
+  use: {
+    goal: "Goal (stated): more pickup orders from the bakery website.",
+    verdict: "Mostly on target",
+    cats: [["Website",45],["Newsletter",25],["Social captions",20],["Admin",10]],
+    catNote: "Share of words, ±10 points.",
+    bottleneck: "The bottleneck is the order form, which gets about a fifth of the effort.",
+    leverage: "",
+    delivered: "",
+    fact: "",
+    missing: ["Turn past customer questions into an FAQ.", "A monthly order report.", "Drafting replies to reviews."],
+    waits: []
+  },
+  models: [["Frontier", "frontier", 87, 92], ["Flagship", "strong", 81, 88], ["Fast", "mid", 64, 77], ["Small", "small", 42, 63]],
+  modelLines: ["Your loose asks land on the big models because they guess well. On the fast and small models the guessing runs out, and the closing line matters most there."],
+  rival: {fail: ["Finishing anything with no finish line.", "Keeping rules straight across months."], fear: ["Writing every bug report like the pickup-date one.", "Asking for the plan first on every big job."], never: "The closing line on every message."},
+  how: ["Four independent reviewers (craft, agents, a field practitioner, a skeptic) scored ten dimensions; scores combined by median and weighted with scoring/score.py.", "Sources covered: a pasted list of 15 prompts. Not covered: nothing else was available.", "Model lineup: cite the maker's page you read."]
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = id => document.getElementById(id);
+const has = a => Array.isArray(a) ? a.length > 0 : !!a;
 const tech = t => t ? `<details><summary>Technical version</summary><p>${esc(t)}</p></details>` : "";
-const pts = (items, cls) => items.map(i => `<div class="pt ${cls}"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${tech(i.tech)}</div>`).join("");
+const pts = (items, cls) => (items || []).map(i => `<div class="pt ${cls || ""}"><h3>${esc(i.h)}</h3><p>${esc(i.p)}</p>${tech(i.tech)}</div>`).join("");
+const fill = v => v < 45 ? "lo" : v < 70 ? "mid" : "";
+const list = (a, tag) => has(a) ? `<${tag}>${a.map(x => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
+const hide = (id, show) => { if (!show) $(id).hidden = true; };
+const palette = ["var(--moss)", "var(--purple)", "var(--steel)", "var(--pink)", "var(--amber)", "var(--deep)", "var(--sage)"];
+
 document.title = DATA.title;
 $("title").textContent = DATA.title;
 $("verdict").textContent = DATA.verdict;
 $("grades").innerHTML = DATA.grades.map(g => `<div class="card"><div class="lab">${esc(g.label)}</div><div class="big">${esc(g.grade)}</div><p>${esc(g.note)}</p></div>`).join("");
 $("coverage").textContent = DATA.coverage;
 $("idea").innerHTML = `<p>${esc(DATA.idea.text)}</p>${tech(DATA.idea.tech)}`;
-$("bars").innerHTML = DATA.dims.map(([n, v]) => `<div class="bar"><span>${esc(n)}</span><div class="track"><div class="fill ${v < 45 ? "lo" : v < 70 ? "mid" : ""}" style="width:${v}%"></div></div><span class="num">${v}</span></div>`).join("");
-$("strong").innerHTML = pts(DATA.strong, "good");
-$("weak").innerHTML = pts(DATA.weak, "weak");
-$("fixes").innerHTML = DATA.fixes.map(f => `<div class="pt"><h3>${esc(f.h)}</h3><p><b>Before:</b> ${esc(f.before)}</p><p><b>After:</b> ${esc(f.after)}</p></div>`).join("");
-$("models").innerHTML = `<tr><th>Model tier</th><th>First try now</th><th>With fixes</th></tr>` + DATA.models.map(([m, a, b]) => `<tr><td>${esc(m)}</td><td>${a}%</td><td>${b}%</td></tr>`).join("");
-$("ahead").textContent = DATA.ahead;
+$("bars").innerHTML = DATA.dims.map(([n, v, s]) => `<div class="bar"><span>${esc(n)}</span><div class="track"><div class="fill ${fill(v)}" style="width:${v}%"></div></div><span class="num">${v}${s == null ? "" : s > 15 ? ` <span class="flag" title="Reviewers disagreed">±${s}</span>` : ` <small>±${s}</small>`}</span></div>`).join("");
+$("strong").innerHTML = pts(DATA.strong, "good"); $("ahead").innerHTML = pts(DATA.ahead, "good"); hide("sStrong", has(DATA.strong));
+$("weak").innerHTML = pts(DATA.weak, "weak"); hide("sWeak", has(DATA.weak));
+const fund = a => (a || []).map(([p, t, e]) => `<div class="pt"><h3>${esc(p)}</h3>${e ? `<p class="small">e.g. ${esc(e)}</p>` : ""}${tech(t)}</div>`).join("");
+$("fundUsed").innerHTML = fund(DATA.fundUsed); $("fundMiss").innerHTML = fund(DATA.fundMiss); hide("sFund", has(DATA.fundUsed) || has(DATA.fundMiss));
+$("redundant").innerHTML = pts(DATA.redundant); hide("sRed", has(DATA.redundant));
+$("strongdo").innerHTML = pts(DATA.strongdo); $("habits").innerHTML = pts(DATA.habits, "weak"); hide("sDo", has(DATA.strongdo) || has(DATA.habits));
+$("fixes").innerHTML = DATA.fixes.map(f => `<div class="pt"><h3>${esc(f.h)}</h3><p><b>Before:</b> “${esc(f.before)}”</p><p><b>After:</b> ${esc(f.after)}</p></div>`).join("");
 $("startH").textContent = DATA.start.h; $("startP").textContent = DATA.start.p;
-$("recipe").innerHTML = DATA.recipe.map(([n, v, g]) => `<div class="bar"><span>${esc(n)}</span><div class="track">${g > v ? `<div class="ghost" style="width:${g}%"></div>` : ""}<div class="fill ${v < 45 ? "lo" : v < 70 ? "mid" : ""}" style="width:${v}%"></div></div><span class="num">${v}${g > v ? "→" + g : ""}</span></div>`).join("");
+$("recipe").innerHTML = DATA.recipe.map(([n, v, g]) => `<div class="bar"><span>${esc(n)}</span><div class="track">${g > v ? `<div class="ghost" style="width:${g}%"></div>` : ""}<div class="fill ${fill(v)}" style="width:${v}%"></div></div><span class="num">${v}${g > v ? "→" + g : ""}</span></div>`).join("");
 $("recipeNote").textContent = DATA.recipeNote;
 $("flow").innerHTML = DATA.flow.map(k => `<div class="pt good"><h3>${esc(k.h)}</h3><p class="small">Effort ${k.effort} · payoff ${k.payoff} · +${k.points} points</p><p><b>You're close:</b> ${esc(k.close)}</p><p><b>Why it matters:</b> ${esc(k.why)}</p><p><b>Drill:</b> ${esc(k.drill)}</p><p><b>Catch and correct:</b> ${esc(k.catch)}</p>${tech(k.tech)}</div>`).join("");
-$("stretch").innerHTML = DATA.stretch.map(k => `<div class="pt stretch"><h3>${esc(k.h)}</h3><p class="small">Effort ${k.effort} · payoff ${k.payoff} · +${k.points} points</p><p><b>Why it's necessary anyway:</b> ${esc(k.why)}</p><p><b>First step:</b> ${esc(k.first)}</p><p><b>When to start:</b> ${esc(k.when)}</p>${tech(k.tech)}</div>`).join("");
+$("stretch").innerHTML = DATA.stretch.map(k => `<div class="pt stretch"><h3>${esc(k.h)}</h3><p class="small">Effort ${k.effort} · payoff ${k.payoff} · +${k.points} points</p><p><b>Why it's necessary anyway:</b> ${esc(k.why)}</p><p><b>First step, with AI doing the hard part:</b> ${esc(k.first)}</p><p><b>When to start:</b> ${esc(k.when)}</p>${tech(k.tech)}</div>`).join("");
 $("path").innerHTML = DATA.path.map(p => `<div class="pt"><h3>${esc(p.h)}</h3><p>${esc(p.skills)}. Projected ${esc(p.score)}.</p><p><b>You'll know when:</b> ${esc(p.know)}</p></div>`).join("");
-$("check").innerHTML = DATA.checklist.map((q, i) => `<p>${i + 1}. ${esc(q)}</p>`).join("") + `<p><b>${esc(DATA.checkNote)}</b></p>`;
+$("check").innerHTML = DATA.checklist.map((q, i) => `<p>${i + 1}. ${esc(q)}</p>`).join("") + `<p><b>${esc(DATA.checkNote)}</b></p>` + (has(DATA.checkLong) ? `<p class="small">For long or unattended runs, add:</p>` + DATA.checkLong.map((q, i) => `<p>${i + 6}. ${esc(q)}</p>`).join("") : "");
 $("weekly").innerHTML = `<tr><th>Week</th><th>Messages passing (of last 10)</th><th>Milestones hit</th></tr>` + [1,2,3,4].map(w => `<tr><td>${w}</td><td></td><td></td></tr>`).join("");
-$("how").textContent = DATA.how;
+const u = DATA.use;
+if (u) {
+  $("use").innerHTML = `${u.goal ? `<p>${esc(u.goal)}</p>` : ""}${u.verdict ? `<p><b>Verdict: ${esc(u.verdict)}.</b></p>` : ""}
+  ${has(u.cats) ? `<div class="stackbar">${u.cats.map(([n, p], i) => `<div style="width:${p}%;background:${palette[i % palette.length]}" title="${esc(n)}"></div>`).join("")}</div>
+  <div class="legend">${u.cats.map(([n, p], i) => `<span><i style="background:${palette[i % palette.length]}"></i>${esc(n)} ${p}%</span>`).join("")}</div>` : ""}
+  ${u.catNote ? `<p class="small">${esc(u.catNote)}</p>` : ""}
+  ${[u.bottleneck, u.leverage].filter(Boolean).map(t => `<p>${esc(t)}</p>`).join("")}${u.delivered ? `<p><b>${esc(u.delivered)}</b></p>` : ""}${u.fact ? `<p>${esc(u.fact)}</p>` : ""}
+  ${has(u.missing) ? `<h3>Uses you're missing, best payoff first</h3>${list(u.missing, "ol")}` : ""}
+  ${has(u.waits) ? `<h3>Where work waits</h3>${list(u.waits, "ul")}` : ""}`;
+} else hide("sUse", false);
+$("models").innerHTML = `<tr><th>Model</th><th>Tier</th><th>First try now</th><th>With fixes</th></tr>` + DATA.models.map(([m, t, a, b]) => `<tr><td>${esc(m)}</td><td>${esc(t)}</td><td>${a}%</td><td>${b}%</td></tr>`).join("");
+$("modelLines").innerHTML = (DATA.modelLines || []).map(l => `<li>${esc(l)}</li>`).join("");
+const r = DATA.rival;
+if (r) $("rival").innerHTML = `<h3>What the rival expects you to fail at</h3>${list(r.fail, "ul")}<h3>What the rival fears you'll lean into</h3>${list(r.fear, "ul")}<div class="callout"><h3>The one habit the rival hopes you never pick up</h3><p>${esc(r.never)}</p></div>`;
+else hide("sRival", false);
+$("how").innerHTML = (DATA.how || []).map(h => `<p>${esc(h)}</p>`).join("");
+if (DATA.spoken && "speechSynthesis" in window) {
+  $("listenBox").hidden = false; $("spoken").textContent = DATA.spoken;
+  $("listen").addEventListener("click", () => {
+    try {
+      if (speechSynthesis.speaking) { speechSynthesis.cancel(); $("listen").textContent = "Listen to the summary"; return; }
+      const said = new SpeechSynthesisUtterance(DATA.spoken);
+      said.onend = () => { $("listen").textContent = "Listen to the summary"; };
+      speechSynthesis.speak(said); $("listen").textContent = "Stop";
+    } catch (e) { $("listen").hidden = true; }
+  });
+}
+}
 </script>
 </body>
 </html>

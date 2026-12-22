@@ -42,7 +42,7 @@ For each skill, set:
 
 | Field | How |
 |---|---|
-| Dimension | Which of the ten dimensions it raises |
+| Dimension | The one dimension it raises most (the scorer takes one per skill) |
 | Target | The dimension score it should reach when the habit sticks (usually +15 to +30, capped at 85) |
 | Effort 1–5 | **1** a habit tweak they already do a rough version of; **2** a new habit, no new knowledge; **3** a new habit plus one cleanup or setup session; **4** needs new knowledge (outside their current level); **5** real study or new tools |
 | Frequent | true if the pattern it fixes shows up in more than 30% of prompts |
@@ -50,7 +50,7 @@ For each skill, set:
 
 Then `score.py` computes for each skill:
 
-- **Points** = (target − current) × weight / 100: overall points it adds to the straight score.
+- **Points** = (target − current) × weight / 100: overall points it adds to the straight score, counted from where the score stands after the skills ranked before it.
 - **Payoff 1–5** from points (4+ → 5, 3 → 4, 2 → 3, 1 → 2, less → 1), plus 1 if frequent (max 5).
 - **Priority = Payoff × (6 − Effort).** High payoff and low effort come first.
 - **Kind:** effort 1–3 is **flow**; effort 4–5 is **stretch**.

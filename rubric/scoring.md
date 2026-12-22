@@ -97,7 +97,7 @@ Each current model gets a tolerance T: how much of a loose prompt's missing clar
 | mid | 0.45 | the fast, good-value model |
 | small | 0.10 | the smallest, cheapest model |
 
-Model lineups change every few months. The assessing session must look up the current lineup and assign tiers from the maker's own docs and recent reviews, and cite them. The second number in the report ("with fixes") recomputes C with the level-up targets.
+Model lineups change every few months. The assessing session looks up the current lineup of the models the user actually uses (for Claude, Anthropic's models overview page), assigns tiers from how the maker describes each model, and cites the page. The second number in the report ("with fixes") recomputes C with the level-up targets.
 
 ## 8. Level-up projection
 
@@ -107,10 +107,10 @@ Given target scores for the dimensions the user plans to work on, the script rec
 
 Given a list of skills (`name`, `dimension`, `target`, `effort` 1–5, optional `frequent`), the script ranks them and walks the path:
 
-- `points = (target − current) × weight / 100`
+- `points = (target − current) × weight / 100`, where `current` is the dimension's score after the skills already placed in the plan (`points_alone` shows the gain from today's score). A skill that adds nothing once earlier skills land gets a note.
 - `payoff` = 5 for 4+ points, 4 for 3+, 3 for 2+, 2 for 1+, else 1; +1 if frequent (max 5)
 - `priority = payoff × (6 − effort)`
-- Effort 1–3 are flow skills, ranked first; effort 4–5 are stretch skills, ranked after them.
+- The plan is built one skill at a time: the remaining flow skill with the highest priority (from the current scores) goes next. Effort 1–3 are flow skills, placed first; effort 4–5 are stretch skills, placed after them the same way.
 - The straight score is recomputed after each skill, in that order, and the script reports where it first reaches the next two grade bands (or the grades listed in `goal_grades`).
 
 See `level-up.md` for how this becomes the cards, the path and the checklist.

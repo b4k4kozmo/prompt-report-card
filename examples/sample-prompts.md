@@ -1,6 +1,6 @@
 # Sample prompts (made up)
 
-These are invented for the example. They come from a fictional person who runs a small bakery and is using AI to build a website, a newsletter and an ordering form. Nothing here is from a real user.
+> These are invented for the example. They come from a fictional person who runs a small bakery and is using AI to build a website, a newsletter and an ordering form. Nothing here is from a real user.
 
 ---
 

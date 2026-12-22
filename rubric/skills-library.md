@@ -6,7 +6,7 @@ The standard personal skills (habits) the level-up plan draws from. Each one lis
 |---|---|---|---|
 | 1 | Decide with a reason | Decisions and priorities | 1–2 |
 | 2 | Number your jobs | Clear ask | 1–2 |
-| 3 | The closing line | Clear ask, Finish line | 2 |
+| 3 | The closing line | Finish line (also helps Clear ask) | 2 |
 | 4 | Say the shape you want | Context and intent | 1–2 |
 | 5 | Replace, don't stack | Standing rules | 2 |
 | 6 | Read it back before long runs | Checks and verification | 2 |
