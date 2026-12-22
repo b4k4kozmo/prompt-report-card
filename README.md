@@ -34,6 +34,10 @@ Claude maps every place you prompt it, gathers as much history as it can reach, 
 
 The more sources it can reach, the firmer the grades. Prompts typed into a tool that doesn't keep history can't be read, and the report says so.
 
+## Share your grade
+
+The report page has a **Copy grade line** button: one sentence with your grade, one curve grade and your first habit, with nothing private in it, ready to paste into a post or a message. To share the whole report, use the page's own Share option or a screenshot. Nothing is ever sent anywhere by the kit itself.
+
 ## Remember it as a skill (optional)
 
 At the end of a run, Claude offers once to save the kit as a skill, so next time you can just say **"grade my prompts"** or **"run my prompt report card"** without linking this repo again. It only does this if you say yes, and the skill only runs the assessment: it doesn't change anything else about how Claude works.

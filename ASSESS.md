@@ -178,7 +178,7 @@ Make one page (an artifact or a single HTML file). `template/report.html` has a 
 Sections, in order:
 
 1. **Header:** one-sentence verdict.
-2. **Grades:** straight grade and score; curve grades for each population with percentiles; unassisted score; confidence and coverage, including which sources were covered and which weren't. Label estimates as estimates and say the straight grade is the one to move.
+2. **Grades:** straight grade and score; curve grades for each population with percentiles; unassisted score; confidence and coverage, including which sources were covered and which weren't. Label estimates as estimates and say the straight grade is the one to move. Add a **Copy grade line** with a one-sentence share text: the straight grade and score, one curve grade with its population, and the first habit to build. Nothing else: no prompts, projects, names or weak spots, so the user can paste it anywhere.
 3. **The big idea:** the one pattern that explains most of the score, in an everyday comparison, and the single habit that fixes most of it.
 4. **Report card by dimension:** a bar per dimension, with the spread flagged where reviewers disagreed.
 5. **Where you excel** (8a) and **where you're ahead of most people**.
