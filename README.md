@@ -95,7 +95,7 @@ The method started as a one-off report card and was turned into a reusable kit. 
 - Calibration anchors (30 / 60 / 90) for each dimension.
 - A level-up method: strengths used as levers, a library of 18 habits, priority = payoff × (6 − effort), flow skills before stretch skills, a computed path to the next two grades, a pre-send checklist, a weekly self-check, and a re-test on new prompts only.
 
-Changes after a first test run (a fresh Claude session running the kit on a real user, Dec 2026):
+What's new in this version:
 
 - Gathering covers every kind of Claude (Code on each machine, cloud sessions, claude.ai, coordinator and project chats, the API) and collects everything reachable by default; the report lists sources covered and not covered, and which dimensions lean on less evidence.
 - The goal question no longer stops a run: a goal the user already stated is used, and an unattended run infers and labels it.
